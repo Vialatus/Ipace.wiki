@@ -94,13 +94,17 @@ It shares this pinout with NXP’s TJA1081, so datasheets and app notes for eith
 Why this chip is useful to you
 
 It’s the easiest place to sniff the bus. Instead of probing the differential BP/BM pair, clip a logic analyser onto RxD (pin 6) and GND. You get a clean logic-level copy of everything on the bus, and sigrok’s FlexRay decoder can work on that directly. Adding TxEN (pin 5) and TxD (pin 4) shows you exactly when the inverter itself is transmitting, which identifies which static slots belong to it. You’ll still need an analyser that samples fast enough for 10 Mbit/s. A cheap 24 MHz clone isn’t enough; one sampling at 100 MS/s or more is.
-It tells you whether the inverter is even awake. The chip only transmits in Normal mode, which needs both STBN and EN high. In Normal mode with BGE high, the TxEN and TxD pins drive the bus, while in standby or sleep modes the bus stays idle whatever the inputs do. If you power the inverter on the bench and nothing happens, measure STBN, EN and INH first. That tells you whether the processor is waiting for a wake signal (from the bus, the WAKE pin, or an ignition line on the connector) before it tries to talk. 
+
+It tells you whether the inverter is even awake. The chip only transmits in Normal mode, which needs both STBN and EN high. In Normal mode with BGE high, the TxEN and TxD pins drive the bus, while in standby or sleep modes the bus stays idle whatever the inputs do. 
+
+If you power the inverter on the bench and nothing happens, measure STBN, EN and INH first. That tells you whether the processor is waiting for a wake signal (from the bus, the WAKE pin, or an ignition line on the connector) before it tries to talk. 
+
 [alldatasheet](https://html.alldatasheet.com/html-pdf/825542/ONSEMI/NCV7381DP0R2G/1590/7/NCV7381DP0R2G.html)
 A lone inverter probably won’t show you much. A FlexRay network needs at least two coldstart nodes to agree on timing before normal traffic begins. On its own, the inverter is likely to sit there repeating startup attempts or stay silent. Seeing the full schedule needs captures from a running car, so check whether anyone in the openinverter thread has posted logs.
 
 If you wanted to build your own FlexRay node
 
-The NCV7381 or TJA1081 is only half of it. You’d also need a microcontroller with a built-in FlexRay controller, such as one of the Infineon AURIX TC3xx parts, which include the ERAY module. A Raspberry Pi can’t do this job: it has no FlexRay controller and can’t meet the timing in software. This is the expensive, difficult path, and it’s the reason the replacement logic board is the more practical way to get your units running. 
+The NCV7381 or TJA1081 is only half of it. You’d also need a microcontroller with a built-in FlexRay controller, such as one of the Infineon AURIX TC3xx parts, which include the ERAY module. 
 [infineon](https://documentation.infineon.com/aurixtc3xx/docs/mcu1703092761626)
 
-Were you looking at this chip on the inverter’s control board? If so, I can help you plan probe points for a bench capture, or think through the wake-up wiring on the connector.
+
